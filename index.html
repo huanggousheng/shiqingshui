@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黄文涛 · 产品经理 · 个人网站</title>
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --panel: #131315;
+    --line: rgba(255,255,255,.09);
+    --text: #f2f0ec;
+    --muted: #9c9994;
+    --dim: #6d6a67;
+    --accent: #c9a893;
+    --accent2: #9ab4d0;
+    --blue: #92b4dc;
+    --max: 1280px;
+    --sticky-header-h: 56px;
+    --anchor-offset: 80px;
+    --tl-date: #8a8884;
+    --tl-product: #dad6cf;
+    --tl-line: rgba(255,255,255,.12);
+    --tl-node: #a8a5a0;
+    --hero-title: #ffffff;
+    --intro-fg: #adaaa5;
+    --intro-kw: #a8c4e6;
+    --intro-kw-warm: #dcb9a0;
+    --eyebrow-fg: #d2b6a2;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: clip; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.7;
+  }
+  /* 背景氛围 */
+  .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .ambient::before {
+    content: ""; position: absolute;
+    width: 900px; height: 900px; left: -320px; top: -420px;
+    background: radial-gradient(circle, rgba(113,60,55,.16), rgba(113,60,55,0) 66%);
+    filter: blur(24px);
+  }
+  .ambient::after {
+    content: ""; position: absolute;
+    width: 720px; height: 720px; right: -260px; top: 160px;
+    background: radial-gradient(circle, rgba(48,67,98,.28), rgba(48,67,98,0) 68%);
+    filter: blur(20px);
+  }
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .28;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+  }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 40px; position: relative; z-index: 2; }
+
+  /* 顶部导航 */
+  header {
+    position: sticky; top: 0; width: 100%; z-index: 50; padding: 34px 0 0;
+    transition: padding .35s cubic-bezier(.22,.61,.36,1), background-color .35s ease,
+                backdrop-filter .35s ease, box-shadow .35s ease;
+  }
+  .nav-inner { max-width: var(--max); margin: 0 auto; padding: 0 40px; }
+  .nav { display: flex; align-items: center; justify-content: space-between; }
+  .brand {
+    font-size: 13px; letter-spacing: .22em; color: var(--muted); text-transform: uppercase;
+    text-decoration: none; transition: font-size .35s ease, letter-spacing .35s ease;
+  }
+  .brand b { color: var(--text); font-weight: 600; }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: .08em;
+    transition: color .25s ease, letter-spacing .35s ease; position: relative;
+  }
+  .nav-links .short { display: none; }
+  .nav-links a::after { content: ""; position: absolute; left: 0; bottom: -6px; width: 0; height: 1px; background: var(--accent); transition: width .3s ease; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-links a.active { color: var(--text); }
+  .nav-links a.active::after { width: 100%; }
+
+  header.is-stuck { padding: 14px 0; background: rgba(11,11,13,.76);
+    -webkit-backdrop-filter: blur(20px) saturate(115%);
+    backdrop-filter: blur(20px) saturate(115%);
+    box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+  header.is-stuck::after { content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.14) 18%, rgba(255,255,255,.14) 82%, transparent); }
+  header.is-stuck .brand { font-size:12px; letter-spacing:.20em; }
+  header.is-stuck .brand .slash { color: var(--accent); }
+  header.is-stuck .nav-links a { letter-spacing:.06em; }
+  @supports not (backdrop-filter: blur(1px)) { header.is-stuck { background: rgba(11,11,13,.94); } }
+
+  section[id] { scroll-margin-top: var(--anchor-offset); }
+  .nav-links a:focus-visible, .brand:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:2px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    header, .nav-links a, .nav-links a::after, .brand { transition: none !important; }
+  }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1fr 470px; gap: 70px; padding: 92px 0 78px; align-items: start;
+    position: relative; isolation: isolate; }
+  .hero::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: -140px -6% -40px -9%;
+    background:
+      radial-gradient(ellipse 58% 55% at 22% 42%,
+        rgba(184,78,54,.40) 0%, rgba(139,57,48,.24) 30%,
+        rgba(86,46,56,.10) 56%, rgba(11,11,13,0) 78%),
+      linear-gradient(135deg,
+        rgba(126,56,48,.18) 0%, rgba(36,40,62,.10) 44%, rgba(11,11,13,0) 72%);
+    filter: blur(32px);
+  }
+  .eyebrow { font-size: 12px; letter-spacing: .3em; color: var(--eyebrow-fg); margin-bottom: 28px; text-transform: uppercase; }
+  .hero h1 {
+    margin: 0 0 44px; font-size: clamp(60px, 8.2vw, 112px); line-height: 1.02;
+    font-weight: 400; letter-spacing: -.04em; color: var(--hero-title);
+  }
+  .hero h1 b { font-weight: 700; }
+  .hero h1 .dot { color: var(--accent); }
+  .hero h1 .name-line { position: relative; display: inline-block; white-space: nowrap; }
+  .hero .sign {
+    position: absolute; left: 35%; top: 76%;
+    font-family: "Snell Roundhand", "Edwardian Script ITC", "Segoe Script", "Brush Script MT", cursive;
+    font-size: clamp(28px, 4vw, 54px); font-weight: 400; line-height: 1;
+    letter-spacing: .005em; white-space: nowrap;
+    color: #d8d2c7; pointer-events: none;
+  }
+  .hero .sign::before {
+    content: ""; position: absolute; left: -4%; top: 52%;
+    width: 14%; height: 30%; border: 1.5px solid rgba(216,210,199,.55);
+    border-radius: 50%; transform: rotate(-26deg);
+  }
+  .intro { max-width: 560px; color: var(--intro-fg); font-size: 15px; line-height: 1.95; margin: 0 0 44px; }
+  .intro strong { color: var(--intro-kw); font-weight: 600; }
+  .intro strong.warm { color: var(--intro-kw-warm); }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    border: 1px solid var(--line); border-radius: 100px; padding: 7px 15px;
+    font-size: 12px; color: var(--muted); letter-spacing: .04em;
+    background: rgba(255,255,255,.02);
+  }
+  .chip b { color: var(--text); font-weight: 500; }
+
+  /* 技能清单：标题 + 「键 │ 值 / 值」行，参考职业技能样式 */
+  .skill-list { margin-top: 30px; }
+  .skill-list h3 {
+    font-size: 17px; font-weight: 600; color: var(--text);
+    letter-spacing: -.01em; margin: 0 0 14px;
+  }
+  .skill-row {
+    display: grid; grid-template-columns: 76px 1fr;
+    align-items: baseline; gap: 16px;
+    font-size: 12px; line-height: 1.9; color: var(--muted);
+  }
+  .skill-row + .skill-row { margin-top: 3px; }
+  .skill-row .k { color: var(--dim); font-weight: 600; white-space: nowrap; letter-spacing: .08em; }
+  .skill-row .v { display: flex; flex-wrap: wrap; align-items: baseline; color: #b9b5b0; letter-spacing: .01em; }
+  .skill-row .v span { white-space: nowrap; }
+  .skill-row .v i { font-style: normal; color: rgba(255,255,255,.22); margin: 0 7px; }
+  /* 领域标签行：10 个短标签保持单行，仅收紧分隔符间距，不改字号字重 */
+  .skill-row.domains .v { letter-spacing: 0; flex-wrap: nowrap; }
+  .skill-row.domains .v i { margin: 0 2px; }
+
+  /* 教育背景：靠字重、字号与间距分层，不使用分割线 */
+  .edu-list { margin-top: 6px; }
+  .edu {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    align-items: baseline; gap: 20px; padding: 16px 0;
+  }
+  .edu + .edu { padding-top: 26px; }
+  .edu .school { font-size: 18px; font-weight: 600; color: var(--text); }
+  .edu .major { font-size: 14px; color: var(--muted); }
+  .edu .time { font-size: 13px; color: var(--dim); white-space: nowrap; justify-self: end; font-variant-numeric: tabular-nums; }
+
+  /* 装饰区：三块错落旋转的玻璃卡片，无外框、无光晕 */
+  .portrait-card {
+    position: relative; aspect-ratio: 4 / 5;
+    isolation: isolate;
+  }
+  .glass-field { position: absolute; inset: 0; overflow: hidden; }
+  .glass-panel {
+    position: absolute; display: block; border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.025) 70%);
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 20px 55px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.20);
+    -webkit-backdrop-filter: blur(16px) saturate(125%);
+    backdrop-filter: blur(16px) saturate(125%);
+  }
+  .panel-a { width: 50%; height: 44%; left: 15%; top: 13%; transform: rotate(-10deg); }
+  .panel-b {
+    width: 46%; height: 40%; left: 36%; top: 27%; transform: rotate(9deg);
+    background: linear-gradient(145deg, rgba(222,166,136,.18), rgba(255,255,255,.02) 72%);
+  }
+  .panel-c { width: 27%; height: 24%; left: 24%; top: 43%; transform: rotate(3deg); opacity: .85; }
+
+  .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .mini-logo { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
+
+  /* 通用 section：无分割线，以留白 + 标题层级区分内容 */
+  section { padding: 78px 0; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 42px; }
+  .sec-head h2 { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.025em; }
+  .sec-head .note { font-size: 11px; color: var(--dim); letter-spacing: .14em; margin-left: auto; }
+
+  /* 屏幕阅读器专用文本 */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+  /* 工作经历时间轴 */
+  .timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 128px; }
+  /* li 负外边距抵消 ol 的左内边距，使装饰/时间列以时间轴左缘为定位基准，正文仍从 128px 起 */
+  .job { position: relative; margin-left: -128px; padding: 0 0 42px 128px; }
+  .job:last-child { padding-bottom: 0; }
+
+  /* 节点：空心圆环，水平居中于竖线（竖线 left 8px + 0.5px），垂直居中于两行时间中点（约 25px） */
+  .tl-node {
+    position: absolute; left: 8.5px; top: 25px;
+    width: 8px; height: 8px; transform: translate(-50%, -50%);
+    border: 2px solid var(--tl-node); border-radius: 50%; background: var(--bg);
+    z-index: 1; pointer-events: none;
+  }
+  .job:first-child .tl-node { width: 9px; height: 9px; border-color: var(--accent); }
+
+  /* 竖线：1px dotted，逐段连接相邻节点中心，从首节点贯穿至末节点 */
+  .tl-seg {
+    position: absolute; left: 8px; top: 25px; bottom: -25px;
+    border-left: 1px dotted var(--tl-line); pointer-events: none;
+  }
+  .job:last-child .tl-seg { display: none; }
+
+  /* 时间列：结束在上、开始在下；字体/字重/字号/字距/行距参考日期样式图 */
+  .job .date {
+    position: absolute; left: 24px; top: 0; width: 72px;
+    text-align: right;
+    font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    font-size: 15px; font-weight: 600;
+    color: var(--tl-date); font-variant-numeric: tabular-nums;
+    letter-spacing: .08em; line-height: 1.7;
+  }
+  .job .date .d-end, .job .date .d-start { display: block; }
+  .job .date .d-sep { display: none; }
+  /* 同月交接：细括号连接两行日期，不加背景色 */
+  .job .date.seam::after {
+    content: ""; position: absolute; right: -7px; top: 10px; bottom: 10px; width: 4px;
+    border: 1px solid var(--tl-line); border-left: 0; border-radius: 0 3px 3px 0;
+  }
+
+  /* 公司行：公司名 + 右对齐的部门/岗位，同行基线 */
+  .company-row { display: flex; align-items: baseline; gap: 16px; width: 100%; }
+  .company-group { flex: 1; min-width: 0; }
+  .job h3.company { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--text); }
+  .job .role { margin-left: auto; font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--text); white-space: nowrap; }
+  .job .role .pos  { font-weight: 500; color: var(--text); }
+
+  /* 描述：与内容区同宽；产品名以提亮色 + 500 字重强调，不添加任何符号 */
+  .job p { margin: 8px 0 0; font-size: 14px; font-weight: 400; line-height: 1.65;
+           color: var(--muted); width: 100%; max-width: none; margin-left: 0; padding-left: 0; }
+  .job p .product { color: var(--tl-product); font-weight: 500; }
+
+  /* 双栏信息区 */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; }
+  .grid-2 .sec-head { margin-bottom: 26px; }
+
+  /* 联系区 */
+  .contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .contact-item { padding-top: 0; }
+  .contact-item .k { font-size: 11px; font-weight: 600; color: var(--dim); letter-spacing: .16em; margin-bottom: 10px; }
+  .contact-item .v { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--text); word-break: break-all; }
+  .contact-item .v svg { width: 15px; height: 15px; flex: none; stroke: var(--accent); }
+  .contact-item a { color: inherit; text-decoration: none; transition: color .2s; }
+  .contact-item a:hover { color: var(--accent); }
+
+  /* 项目经历：无分割线，以项目名/日期层级与段落间距区分 */
+  .project-list { margin-top: 6px; }
+  .project + .project { margin-top: 68px; }
+  .project-head {
+    display: grid; grid-template-columns: auto 1fr auto;
+    align-items: baseline; gap: 18px; margin-bottom: 28px;
+  }
+  .project-name { margin: 0; font-size: 22px; font-weight: 600; color: var(--text); letter-spacing: -.02em; white-space: nowrap; }
+  .project-tags { font-size: 13px; font-weight: 500; color: #b3afa8; letter-spacing: .03em; line-height: 1.6; }
+  .project-time {
+    font-size: 14px; font-weight: 600; color: #c9c5bd; white-space: nowrap; justify-self: end;
+    letter-spacing: .06em; line-height: 1.7; font-variant-numeric: tabular-nums;
+    font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  }
+  .project-block { margin-top: 22px; }
+  .project-head + .project-block { margin-top: 0; }
+  .project-k { font-size: 12px; font-weight: 600; color: var(--eyebrow-fg); letter-spacing: .12em; margin-bottom: 8px; }
+  .project-block p, .project-results { margin: 0; font-size: 14px; line-height: 1.85; color: var(--muted); }
+  .project-results { list-style: none; padding: 0; counter-reset: proj; }
+  .project-results li { counter-increment: proj; position: relative; padding-left: 30px; margin-top: 10px; }
+  .project-results li:first-child { margin-top: 0; }
+  .project-results li::before {
+    content: "0" counter(proj); position: absolute; left: 0; top: 2px;
+    font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: .05em;
+  }
+
+  footer { padding: 62px 0 42px; display: flex; justify-content: space-between; color: var(--dim); font-size: 11px; letter-spacing: .08em; }
+
+  @media (max-width: 1000px) {
+    .hero { grid-template-columns: 1fr; gap: 44px; padding-top: 64px; }
+    .portrait-card { max-width: 460px; }
+    .edu { padding: 14px 0; }
+    .grid-2 { grid-template-columns: 1fr; gap: 52px; }
+    .contact-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    :root { --sticky-header-h: 48px; --anchor-offset: 72px; }
+    .wrap { padding: 0 22px; }
+    .nav-inner { padding: 0 22px; }
+    .nav { flex-wrap: nowrap; min-width: 0; }
+    .brand { font-size: 11px; }
+    header.is-stuck .brand { font-size: 11px; }
+    .brand-sub { display: none; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 11px; letter-spacing: .04em; padding-block: 10px; }
+    .nav-links .full { display: none; }
+    .nav-links .short { display: inline; }
+    header.is-stuck { padding: 12px 0; }
+    .hero { padding: 52px 0 56px; }
+    .hero h1 { font-size: 58px; letter-spacing: -.035em; }
+    .hero::before {
+      inset: -90px -14% -24px -14%;
+      background: radial-gradient(ellipse 86% 50% at 46% 40%,
+        rgba(184,78,54,.32) 0%, rgba(139,57,48,.16) 40%, rgba(11,11,13,0) 78%);
+      filter: blur(30px);
+    }
+    .timeline { padding-left: 24px; }
+    .job { margin-left: -24px; padding-left: 24px; padding-bottom: 28px; }
+    .tl-node { top: 12px; }
+    .tl-seg { top: 12px; bottom: -12px; }
+    /* DOM 为 结束·分隔·开始；row-reverse 视觉还原为 开始 — 结束（en dash） */
+    .job .date {
+      position: static; display: inline-flex; flex-direction: row-reverse;
+      align-items: baseline; gap: 6px; width: auto; text-align: left;
+      margin-bottom: 8px; color: var(--tl-date);
+    }
+    .job .date .d-sep { display: inline; }
+    .job .date.seam::after { display: none; }
+    .company-row { display: block; }
+    .job h3.company { font-size: 15px; }
+    .job .role { display: block; margin: 4px 0 0; font-size: 13px; white-space: normal; }
+    .job .role .pos { white-space: nowrap; }
+    .edu { grid-template-columns: 1fr auto; gap: 5px 14px; padding: 13px 0; }
+    .edu .school { grid-column: 1; grid-row: 1; font-size: 15px; }
+    .edu .time { grid-column: 2; grid-row: 1; }
+    .edu .major { grid-column: 1 / -1; grid-row: 2; }
+    .skill-row.domains .v { flex-wrap: wrap; }
+    .project-head { grid-template-columns: 1fr auto; gap: 6px 14px; margin-bottom: 22px; }
+    .project-name { grid-column: 1; grid-row: 1; font-size: 20px; }
+    .project-time { grid-column: 2; grid-row: 1; font-size: 13px; letter-spacing: .03em; }
+    .project-tags { grid-column: 1 / -1; grid-row: 2; }
+    .contact-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 10px; }
+  }
+  @media (max-width: 380px) {
+    .nav-links { overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 7px; }
+    .nav-links::-webkit-scrollbar { display: none; }
+  }
+</style>
+</head>
+<body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="logo-wb" viewBox="0 0 24 24"><path fill="#01C886" d="M18.777 1.647c.28-.02.536.114.972.51 1.018.926 2.437 2.828 3.318 4.452l.34.631.482.24.11.06v3.638a5.206 5.206 0 00-5.32-1.23c-.491.166-1.021.471-2.08 1.082l-6.09 3.516c-1.057.61-1.586.916-1.975 1.259a5.208 5.208 0 00-1.493 5.572c.165.49.471 1.02 1.082 2.08l.315.543h-3.26c-.685 0-1.34-.135-1.939-.377-.169-.956-.009-1.789.469-2.335.158-.18.164-.189.13-.493a11.846 11.846 0 01-.057-1.711l.02-.444-.667-1.18C2.1 15.622 1.445 14.078 1.192 12.9c-.133-.647-.125-.934.04-1.146.1-.128.427-.261.822-.334.994-.175 3.162-.017 5.575.41l.25.043.551-.487c.915-.81 1.522-1.264 2.641-1.962 1.167-.73 2.484-1.331 3.967-1.807l.476-.152.261-.688c.937-2.471 1.896-4.293 2.58-4.9.235-.21.25-.22.422-.23z"></path><path fill="#01C886" d="M12.139 18.2a1.203 1.203 0 011.642.44l1.296 2.243a1.204 1.204 0 01-2.083 1.203l-1.296-2.243a1.203 1.203 0 01.44-1.644zM18.629 14.452a1.203 1.203 0 011.642.44l1.295 2.244a1.203 1.203 0 11-2.083 1.203l-1.295-2.243a1.203 1.203 0 01.44-1.644z"></path></symbol>
+    <symbol id="logo-qoder" viewBox="0 0 24 24"><path fill="#16B981" d="M23.376 14.458v-4.056c0-2.304-1.003-4.154-2.748-5.075L11.612.574l-.046.086-.045.086c1.68.886 2.644 2.673 2.644 4.902v4.056a7.928 7.928 0 01-.014.454l-.005.061c-.005.081-.01.164-.018.245a4.897 4.897 0 01-.011.1l-.01.076c-.008.068-.015.135-.025.203l-.018.113-.01.058a9.99 9.99 0 01-.098.513l-.007.03a7.209 7.209 0 01-.074.294l-.024.086c-.027.099-.056.197-.087.296l-.027.085a9.592 9.592 0 01-.111.323l-.033.085-.018.046c-.032.082-.064.166-.098.248-.019.048-.04.096-.061.145l-.007.017a6 6 0 01-.084.187c-.024.056-.05.11-.077.165-.03.061-.058.122-.089.182a9.423 9.423 0 01-.176.332c-.03.056-.062.111-.094.167-.031.053-.062.108-.095.16-.033.055-.066.11-.101.164-.033.053-.065.104-.1.155-.034.055-.07.107-.111.169l-.099.144a15.193 15.193 0 01-.34.457c-.04.05-.08.102-.121.151l-.107.128-.007.008a6.987 6.987 0 01-.262.298l-.149.16-.116.12a9.562 9.562 0 01-.204.198l-.03.03-.072.069a9.05 9.05 0 01-.263.235l-.025.022-.029.026-.042.035a11.7 11.7 0 01-.22.18l-.07.055-.018.013a8.904 8.904 0 01-.194.146c-.029.02-.057.042-.086.063a7.7 7.7 0 01-.22.152l-.057.04a8.865 8.865 0 01-.293.185l-.062.037a10.424 10.424 0 01-.307.173l-.037.02-.196.103-.108.052-.012.006a6.196 6.196 0 01-.315.143c-.065.028-.13.054-.196.08l-.035.014-.086.034c-.07.026-.143.05-.215.075l-.039.014-.064.023a8.056 8.056 0 01-.323.097l-.63.173a7.285 7.285 0 01-.33.08l-.07.015c-.053.012-.104.023-.157.032l-.065.011-.085.015a2.332 2.332 0 01-.194.027l-.085.01a4.715 4.715 0 01-.16.018l-.034.003a4.861 4.861 0 01-.246.016h-.033a2.714 2.714 0 01-.155.005h-.106a3.384 3.384 0 01-.225-.007H4.86l-.15-.012-.066-.006a5.586 5.586 0 01-.187-.02l-.04-.005a5.14 5.14 0 01-.219-.035l-.054-.01a6.943 6.943 0 01-.347-.082l-.03-.008-.038-.01a5.034 5.034 0 01-.269-.086l-.063-.023a4.216 4.216 0 01-.188-.073l-.071-.031-.016-.007a4.959 4.959 0 01-.16-.074l-.026-.013a.164.164 0 00-.014-.007l-.671-.351.486.486h.016l8.995 4.742.093.048.03.014.02.01c.056.026.111.052.169.076l.016.008.073.032.195.076.022.008a.718.718 0 01.03.012l.014.004a4.693 4.693 0 00.323.1l.027.007c.073.02.147.038.22.055l.018.004.027.006.066.013.088.016c.075.014.15.026.226.038l.042.004c.064.009.128.016.193.022l.126.012.06.003.05.002.098.005c.046.002.094.002.14.003h.12c.05 0 .1-.002.161-.005h.033l.07-.004a6.17 6.17 0 00.184-.014l.033-.003a.753.753 0 00.058-.005l.108-.012.081-.01.08-.01.129-.021.082-.014.071-.012c.054-.01.107-.021.16-.033l.066-.013.059-.013c.096-.022.192-.046.287-.073l.63-.172a7.354 7.354 0 00.397-.122l.04-.015c.075-.025.149-.051.222-.078.032-.011.062-.024.093-.037l.03-.012c.067-.027.135-.054.2-.082l.128-.056.195-.09.021-.01.102-.05c.068-.034.135-.069.202-.105l.037-.02.073-.038c.08-.044.16-.092.24-.139l.026-.015a8.086 8.086 0 00.322-.2l.065-.045 1.98.902a1.748 1.748 0 002.472-1.59v-7.33l.004.004z" opacity=".5"></path><path fill="#16B981" d="M11.617.576a3.904 3.904 0 00-.093-.047c-.016-.009-.033-.016-.05-.024a5.854 5.854 0 00-.166-.077l-.09-.04a4.094 4.094 0 00-.194-.074c-.017-.006-.035-.015-.053-.02l-.013-.005a5.18 5.18 0 00-.277-.088l-.07-.019a4.034 4.034 0 00-.219-.053c-.015-.003-.03-.008-.044-.012L10.253.1l-.057-.011a5.177 5.177 0 00-.225-.036L9.928.047a5.972 5.972 0 00-.191-.022L9.669.02a1.33 1.33 0 00-.058-.005L9.515.009a4.058 4.058 0 00-.111-.005C9.354 0 9.304 0 9.254 0h-.109c-.052 0-.106.004-.16.004L8.884.01A5.32 5.32 0 008.7.022l-.083.006h-.008c-.05.005-.1.013-.15.019l-.12.014c-.056.008-.112.018-.169.028-.037.006-.074.011-.11.018a7.054 7.054 0 00-.572.133l-.63.172c-.111.031-.22.064-.33.1-.037.011-.072.025-.108.037a12.91 12.91 0 00-.345.126c-.067.027-.133.054-.2.083l-.128.055a11.916 11.916 0 00-.318.15 7.376 7.376 0 00-.311.163c-.082.045-.16.092-.24.14a9.424 9.424 0 00-.35.218l-.016.01-.06.04a9.242 9.242 0 00-.51.37 12.54 12.54 0 00-.315.254l-.043.034-.01.007-.045.041c-.09.078-.18.158-.268.24l-.106.101c-.07.067-.139.135-.207.204l-.056.054-.063.067-.153.164-.12.133-.148.17c-.024.03-.049.057-.073.086l-.043.053a5.96 5.96 0 00-.123.155l-.118.151c-.04.053-.08.106-.118.16l-.075.101-.038.056-.107.155-.11.164a9.91 9.91 0 00-.168.265c-.012.02-.023.043-.037.063a12.43 12.43 0 00-.192.335l-.09.168c-.019.034-.04.07-.057.105-.011.022-.02.043-.032.065l-.092.188-.08.167a19.15 19.15 0 00-.083.192c-.017.038-.035.076-.05.115-.008.016-.014.034-.021.051-.035.083-.067.167-.1.253l-.051.134c-.04.11-.077.22-.113.33l-.02.057c0 .002 0 .005-.002.007l-.008.026c-.032.1-.06.2-.09.301l-.023.089c-.027.1-.052.2-.075.301l-.007.03a7.63 7.63 0 00-.057.267l-.008.048c-.015.074-.026.148-.038.223L.082 8.4c-.011.078-.02.156-.029.234-.006.051-.013.103-.017.154a6.57 6.57 0 00-.02.26c-.003.044-.007.086-.009.13-.004.128-.007.257-.007.386v4.056c0 1.478.42 2.741 1.138 3.692A4.75 4.75 0 002.73 18.67l9.015 4.753c-1.656-.874-2.728-2.685-2.73-5.051v-4.056c0-.13.004-.26.01-.39.002-.043.006-.085.01-.128.005-.088.01-.174.019-.261l.017-.155c.01-.077.018-.155.029-.234l.026-.164c.013-.074.025-.15.039-.223.02-.105.04-.21.064-.313l.008-.031c.023-.1.048-.201.075-.301l.023-.088c.028-.1.058-.202.09-.302l.008-.025.021-.063c.036-.11.073-.22.113-.33l.052-.134c.031-.085.065-.169.1-.253.022-.056.047-.111.07-.166a13.856 13.856 0 01.164-.358c.03-.063.06-.126.092-.188l.088-.172a9.22 9.22 0 01.187-.338l.096-.164c.034-.057.069-.112.104-.168l.1-.159a10.49 10.49 0 01.567-.786l.123-.155.116-.139c.05-.057.098-.115.148-.171a14.092 14.092 0 01.272-.297 9.706 9.706 0 01.432-.425c.088-.083.177-.163.268-.241l.054-.048a10.08 10.08 0 01.553-.435l.092-.068c.075-.053.15-.105.226-.156.019-.013.038-.028.06-.04a9.18 9.18 0 01.362-.227c.08-.047.16-.094.241-.139l.11-.058a7.643 7.643 0 01.521-.256l.126-.056a7.509 7.509 0 01.546-.208l.107-.037c.11-.036.22-.069.33-.1l.63-.172c.095-.026.191-.05.287-.072l.097-.02c.062-.014.125-.029.187-.04l.114-.018c.055-.01.11-.02.166-.028.04-.006.08-.01.12-.014.053-.007.105-.014.157-.019l.083-.006c.061-.005.123-.01.184-.013.034-.003.067-.003.101-.004l.16-.006h.11a3.187 3.187 0 01.261.008l.153.01.067.007c.064.006.128.013.192.022l.043.005a5.232 5.232 0 01.281.047l.141.03c.073.016.146.035.218.053l.07.019c.094.026.187.055.278.087l.067.025a4.326 4.326 0 01.449.19l.143.072L11.617.576z"></path></symbol>
+    <symbol id="logo-coze" viewBox="0 0 24 24"><path fill="#4D53E8" d="M9.366 12.096a.61.61 0 0 0-.608.608v1.218a.609.609 0 1 0 1.217 0v-1.218a.61.61 0 0 0-.609-.608m.8 3.453a.605.605 0 0 1 0-.86.605.605 0 0 1 .859 0 1.52 1.52 0 0 0 2.149 0 .605.605 0 0 1 .859 0 .605.605 0 0 1 0 .86 2.73 2.73 0 0 1-3.867 0m4.062-2.24a.61.61 0 1 1 .609.609.606.606 0 0 1-.61-.609zM3.023 0A3.024 3.024 0 0 0 0 3.023v17.954A3.024 3.024 0 0 0 3.023 24h17.954A3.024 3.024 0 0 0 24 20.977V3.023A3.024 3.024 0 0 0 20.977 0ZM12.1 3.78h.004a6.287 6.287 0 0 1 6.283 6.286v2.635h1.508c1.73 0 2.12 2.426.476 2.97l-1.984.663v1.137a1.513 1.513 0 0 1-2.19 1.353l-1.101-.549c-.052-.024-.115 0-.131.055-.892 2.785-4.835 2.785-5.727 0a.095.095 0 0 0-.13-.055l-1.102.55a1.513 1.513 0 0 1-2.19-1.354v-1.139l-1.984-.66c-1.647-.541-1.254-2.97.477-2.97h1.507v-2.636A6.285 6.285 0 0 1 12.1 3.78"/></symbol>
+    <symbol id="logo-claude" viewBox="0 0 24 24"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+    <symbol id="logo-notion" viewBox="0 0 24 24"><path fill="#F2F0EC" d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
+    <symbol id="logo-figma" viewBox="0 0 24 24"><path fill="#F24E1E" d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z"/></symbol>
+</svg>
+<div class="ambient"></div>
+<div class="grain"></div>
+
+<header>
+  <div class="nav-inner">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="#top" title="返回顶部"><b>HUANG WENTAO</b><span class="brand-sub"> &nbsp;<span class="slash">/</span>&nbsp; Product Manager</span></a>
+      <div class="nav-links">
+        <a href="#contact"><span class="full">联系我</span><span class="short">联系</span></a>
+        <a href="#work"><span class="full">工作经历</span><span class="short">工作</span></a>
+        <a href="#edu"><span class="full">教育背景</span><span class="short">教育</span></a>
+        <a href="#projects"><span class="full">项目经历</span><span class="short">项目</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main id="top">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="eyebrow">Product Manager · 8 Years Experience</div>
+        <h1>您好，<br><span class="name-line"><b>我是黄文涛</b><span class="dot">。</span><span class="sign" aria-hidden="true">HuangWenTao</span></span></h1>
+        <p class="intro">
+          掌握 <strong>UI 与交互设计</strong>能力，重视<strong>用户体验</strong>；擅长<strong class="warm">需求管理</strong>、版本规划与项目管控，保障按期交付；具备优秀的<strong>跨团队协作</strong>能力，沟通协调顺畅；拥有大型项目与客户对接、客情维护经验；具备<strong class="warm">大模型应用</strong>产品落地经验。
+        </p>
+        <div class="hero-meta">
+          <span class="chip"><b>1994.02</b> · 男</span>
+          <span class="chip">现居 <b>杭州</b></span>
+          <span class="chip"><b>8 年</b>产品经验</span>
+        </div>
+
+        <div class="skill-list">
+          <h3>专业技能</h3>
+          <div class="skill-row domains">
+            <span class="k">涉及领域</span>
+            <span class="v"><span>智慧警务</span><i>/</i><span>政务协同</span><i>/</i><span>本地生活</span><i>/</i><span>电商零售</span><i>/</i><span>在线教育</span><i>/</i><span>智慧养老</span><i>/</i><span>SaaS 平台</span><i>/</i><span>数据治理</span><i>/</i><span>流程引擎</span><i>/</i><span>大模型应用</span></span>
+          </div>
+          <div class="skill-row">
+            <span class="k">常用工具</span>
+            <span class="v"><span><svg class="mini-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#logo-wb"/></svg>WorkBuddy</span><i>/</i><span><svg class="mini-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#logo-qoder"/></svg>QoderWork</span><i>/</i><span><svg class="mini-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#logo-coze"/></svg>Coze</span><i>/</i><span><svg class="mini-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#logo-claude"/></svg>ClaudeCode</span><i>/</i><span><svg class="mini-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#logo-notion"/></svg>Notion AI</span><i>/</i><span><svg class="mini-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#logo-figma"/></svg>FigmaMake</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="portrait-card" role="img" aria-label="三块错落旋转的玻璃质感装饰色块">
+        <div class="glass-field" aria-hidden="true">
+          <span class="glass-panel panel-a"></span>
+          <span class="glass-panel panel-b"></span>
+          <span class="glass-panel panel-c"></span>
+        </div>
+      </div>
+    </div>
+
+    <section id="contact">
+      <div class="sec-head"><h2>联系方式</h2><span class="note">GET IN TOUCH</span></div>
+      <div class="contact-grid">
+        <div class="contact-item">
+          <div class="k">PHONE</div>
+          <div class="v"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2z"/></svg><a href="tel:17758026758">177 5802 6758</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="k">EMAIL</div>
+          <div class="v"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a href="mailto:zjhuangwentao@163.com">zjhuangwentao@163.com</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="k">WECHAT</div>
+          <div class="v"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/><path d="M8.5 11h.01M12.5 11h.01M16.5 11h.01"/></svg>Ephemeroptera_1502</div>
+        </div>
+        <div class="contact-item">
+          <div class="k">LOCATION</div>
+          <div class="v"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>杭州 · 中国</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="sec-head"><h2>工作经历</h2><span class="note">SELECTED EXPERIENCE</span></div>
+      <ol class="timeline" reversed>
+        <li class="job">
+          <span class="tl-node" aria-hidden="true"></span>
+          <span class="tl-seg" aria-hidden="true"></span>
+          <div class="date">
+            <span class="d-end" aria-hidden="true">2026/08</span>
+            <span class="d-sep" aria-hidden="true">—</span>
+            <span class="d-start" aria-hidden="true">2025/07</span>
+            <span class="sr-only">2025年7月至2026年8月</span>
+          </div>
+          <div class="company-row">
+            <div class="company-group">
+              <h3 class="company">北京中关村科技有限公司</h3>
+            </div>
+            <span class="role"><span class="pos">产品经理</span></span>
+          </div>
+          <p>任职大模型应用部产品经理。独立负责<span class="product">兴安盟智慧警务</span>项目。对接兴安盟公安局及下属旗县公安单位，维护客户关系，收集需求与问题反馈，梳理沉淀项目知识库，保障项目里程碑交付与验收。协同商务、售前开展POC验证，挖掘业务商机，推进大模型警务场景在郑州市局等地方的落地。</p>
+        </li>
+        <li class="job">
+          <span class="tl-node" aria-hidden="true"></span>
+          <span class="tl-seg" aria-hidden="true"></span>
+          <div class="date seam">
+            <span class="d-end" aria-hidden="true">2025/07</span>
+            <span class="d-sep" aria-hidden="true">—</span>
+            <span class="d-start" aria-hidden="true">2021/04</span>
+            <span class="sr-only">2021年4月至2025年7月，与前一段同月交接</span>
+          </div>
+          <div class="company-row">
+            <div class="company-group">
+              <h3 class="company">杭州秦云数字科技有限公司</h3>
+            </div>
+            <span class="role"><span class="pos">产品经理</span></span>
+          </div>
+          <p>任职用户体验部产品经理，支撑华东勘测设计研究院的<span class="product">数字移民</span>业务。主导云南省搬迁安置办公室项目、水利水电移民实施管理平台，统筹从 0 到多的整体项目规划与迭代路线设计。精细化管理需求池，保障研发版本按期上线，沉淀行业规范与管理办法，持续优化业务流程，提升产品业务效率与用户体验。</p>
+        </li>
+        <li class="job">
+          <span class="tl-node" aria-hidden="true"></span>
+          <span class="tl-seg" aria-hidden="true"></span>
+          <div class="date seam">
+            <span class="d-end" aria-hidden="true">2021/04</span>
+            <span class="d-sep" aria-hidden="true">—</span>
+            <span class="d-start" aria-hidden="true">2020/03</span>
+            <span class="sr-only">2020年3月至2021年4月，与前一段同月交接</span>
+          </div>
+          <div class="company-row">
+            <div class="company-group">
+              <h3 class="company">杭州安创科技有限公司</h3>
+            </div>
+            <span class="role"><span class="pos">产品经理</span></span>
+          </div>
+          <p>任职产研部产品经理，深耕民政智慧养老、数字殡葬赛道。独立负责温州洞头 <span class="product">E 养食堂</span>、杭甬陵园祭扫预约、<span class="product">数字陵园管理</span>、浙里办身后一件事、智能设备柜等项目 0 到 N 规划迭代。高频对接民政客户，实地调研收集诉求、闭环现场问题，统筹推进项目落地，保障各项目顺利验收。</p>
+        </li>
+        <li class="job">
+          <span class="tl-node" aria-hidden="true"></span>
+          <span class="tl-seg" aria-hidden="true"></span>
+          <div class="date seam">
+            <span class="d-end" aria-hidden="true">2020/03</span>
+            <span class="d-sep" aria-hidden="true">—</span>
+            <span class="d-start" aria-hidden="true">2018/07</span>
+            <span class="sr-only">2018年7月至2020年3月，与前一段同月交接</span>
+          </div>
+          <div class="company-row">
+            <div class="company-group">
+              <h3 class="company">杭州上尚科技有限公司</h3>
+            </div>
+            <span class="role"><span class="pos">产品经理，兼任UI设计师</span></span>
+          </div>
+          <p>任职UE部产品经理，兼任UI设计师。深耕服装打版业务，主导<span class="product">1949中央版房</span>（O2O在线交易平台）、<span class="product">1949版师学院</span>（在线教育）产品规划与迭代落地，协同运营拉动日活与用户增长。重构操作流程、优化C端体验，有效提升用户下单转化。</p>
+        </li>
+        <li class="job">
+          <span class="tl-node" aria-hidden="true"></span>
+          <span class="tl-seg" aria-hidden="true"></span>
+          <div class="date seam">
+            <span class="d-end" aria-hidden="true">2018/07</span>
+            <span class="d-sep" aria-hidden="true">—</span>
+            <span class="d-start" aria-hidden="true">2015/06</span>
+            <span class="sr-only">2015年6月至2018年7月，与前一段同月交接</span>
+          </div>
+          <div class="company-row">
+            <div class="company-group">
+              <h3 class="company">浙江中天房地产集团有限公司</h3>
+            </div>
+            <span class="role"><span class="pos">建筑设计助理</span></span>
+          </div>
+          <p>任职规划设计部建筑设计助理，协同内外部团队推进地产项目。统筹对接外部设计院，跟踪项目设计进度，同步协调各方诉求；协助开展建筑设计相关工作，规整设计文档与资料，保障设计环节有序推进，强化跨单位协作落地。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="edu">
+      <div class="sec-head"><h2>教育背景</h2><span class="note">EDUCATION</span></div>
+      <div class="edu-list">
+        <div class="edu">
+          <div class="school">南京林业大学</div>
+          <div class="major">城市规划（本科）</div>
+          <div class="time">2015/09 — 2018/07</div>
+        </div>
+        <div class="edu">
+          <div class="school">浙江建设职业技术学院</div>
+          <div class="major">城市规划（专科）</div>
+          <div class="time">2012/09 — 2015/07</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="sec-head"><h2>项目经历</h2><span class="note">SELECTED PROJECTS</span></div>
+      <!-- 项目按时间倒序（从近到远）排列，新增项目请插入到对应位置 -->
+      <div class="project-list">
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">警情日历</h3>
+            <span class="project-tags">数据治理 / 时序模型 / 人群画像 / 知识库</span>
+            <span class="project-time">2025/12 — 2026/08</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>针对公安治安防控被动处置、警力调配粗放、人工研判效率低痛点，牵头轻量化警情预测产品 0-1 项目落地，推动警务模式从“事后处置”向“事前防控”转型。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>落地基于时序模型的警情数量、区域预测能力，打通警情、警综平台数据治理，构建受害人群画像与防控知识库，支撑民警精准宣传防控。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>统筹算法、公安业务方对齐警情预测规则，敲定数据规范、更新策略与展示口径，最终预测整体偏差控制在 15% 左右，警情峰值预测误差控制在 4 起以内。</li>
+              <li>统筹郑州 4 家试点派出所落地推进，协调多方资源，收集一线诉求并推动落地，闭环迭代 32 项功能体验；推动搭建数据治理中间库，打通多平台数据壁垒，提升一线操作便捷性。</li>
+              <li>管控项目里程碑与风险，推动业务能力落地，将基层警情研判耗时由 20 余小时压缩至 30 分钟内，实现减负约 93%。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">兴安盟智慧警务平台</h3>
+            <span class="project-tags">案件研判 / RPA / 数字人 / Agent</span>
+            <span class="project-time">2025/07 — 2026/08</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>依托大模型与智能体技术赋能警务，释放民警重复性工作压力，提升案件研判效率，推动警务工作高效化、规范化。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>产品包含桌宠 / 数字人、AI 警局、十字要义、兴安数侦、效能监督五大模块，基于 RPA+Agent 能力输出案件研判、导侦建议，搭建多警种专属知识库，实现办案材料规范性、完整性实时监督。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>统筹商务、研发、VUI、警务业务方等 30 余人跨团队协同，识别项目潜在风险并及时上报，同步输出应对方案；拆解 4 期里程碑，打通卡点保障按期上线，在兴安盟 5 个旗县试点推广，服务一线民警 600 余人。</li>
+              <li>深度对接警综、情指、现勘等多业务平台，跟班作业梳理案件研判、材料撰写、法制审核场景，沉淀核心业务逻辑；将人工案件研判平均耗时由 3 天压缩至 1 小时内，AI 研判准确率达 85% 以上。</li>
+              <li>对接 VUI 团队，定义卷宗信息抽取、合规自动校验的业务口径与标准，核心要素错漏率下降 72%，显著提升法制审核效率。</li>
+              <li>主导项目定制化成本管控，推动标品交付占比提升至 34%，研发成本节约 21.7%；沉淀 73% 标准化可复用模块，支持跨项目快速复制复用，降低后续项目交付成本。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">AntiCancel</h3>
+            <span class="project-tags">本地生活 / 餐饮预约 / 商户运营 / 会员营销 / 门店管理</span>
+            <span class="project-time">2024/01 — 2025/07</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>面向日本餐饮市场推出的预约履约服务项目（C 端用户预约端 + B 端商户门店端 + 运营管理后台），目标解决餐饮门店因顾客失约造成的食材损耗痛点，打破传统线下预约的履约管控盲区。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>解决日本餐饮行业预约履约管控难、门店运营效率低、商户营销工具匮乏、经营数据难量化等行业痛点，打造标准化线上餐饮预约产品体系，提升商户预约履约率与经营效率。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>牵头产品规划、技术研发等多个部门，梳理餐饮预约全链路业务逻辑并完成整体产品规划，调研诊断日本本地餐饮预约的核心痛点，确定预约履约、门店管理、会员营销三大模块的建设优先级与阶段性落地目标。</li>
+              <li>搭建核心预约履约管控能力，支持实时座位查询、多时段预约、多节点到店提醒、失约登记全流程管理，结合预约定金、信用履约约束机制动态管控履约风险，适配居酒屋、怀石料理、连锁快餐等多业态门店的经营规则，从产品机制上降低门店失约损失。</li>
+              <li>打通门店从入驻、座位管理、订单核销到客群运营的全流程，设计标准化商户入驻 SOP、门店运营规范、优惠券发放机制与会员成长体系，实现门店经营全流程线上化管控；门店日常预约管理效率提升 35%，到店用户复购率提升 22%。</li>
+              <li>设计三方经销商合作模式与全链路数据运营逻辑，覆盖商户增长、预约履约、营销转化、经营质量等核心数据维度，实现业务数据实时更新与可追踪；截至项目交付阶段，已在日本签约两万余家餐饮门店，合作商户平均失约率下降 38%，食材损耗成本降低 40%。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">云南省搬迁安置管理平台</h3>
+            <span class="project-tags">OA协同 / 基层治理 / 流程引擎</span>
+            <span class="project-time">2021/04 — 2025/07</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>华东勘测设计研究院云南战略数字化项目，依托数字手段解决行政办公低效、业务合规管控难等痛点，打造区域数字化标杆，提升移民工程投标竞争力。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>项目为“一网三平台”体系，覆盖政务门户、权限流程引擎、公文会议、资产人事、合同管理、水利水电移民、后期扶持、稽察审计、内部邮箱等全链路模块。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>统筹对接省、市、县多级主管部门及业务处室，主导设计“1 门户 + 三大业务平台”产品架构，制定整体迭代计划，管控项目节点，保障按期交付并顺利验收，覆盖云南省 160 余家移民单位，服务 6000 + 业务人员。</li>
+              <li>深耕移民安置政策业务，吃透后期扶持业务体系，面向省搬迁安置办各级单位开展 10 余场业务培训，支撑客户年度人口、项目扶持申报工作落地。</li>
+              <li>深度调研多处室业务，梳理公文流转、资产申报、稽察监督等 70 + 业务场景，输出流程引擎原型与 PRD；适配管理办法变更，实现流程配置化调整，相关变更无需额外研发改造。</li>
+              <li>统筹系统上线与持续迭代，收集用户反馈 310+，落地迭代任务 263 项，沉淀迭代方案、提炼标准化组件模块，支撑华东院江浙区域同类数字化项目复用。</li>
+              <li>完成业务数字化与国产化改造，综合处统计汇报效率提升 80%+，公文流转周期缩短 44%；激发基层投稿意愿，各州市区县信息公开年均投稿量提升 113%。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">水利水电移民实施管理平台</h3>
+            <span class="project-tags">SAAS / 多租户 / 权限体系 / 工程管理</span>
+            <span class="project-time">2021/04 — 2025/07</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>原有水利水电移民管理平台架构老旧，迭代维护成本高，底层权限体系缺失，存在页面冗余、信息架构混乱等问题，用户上手难度大、使用体验不佳。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>平台包含租户管理、流程引擎、表单设计、分级权限、数据报表、视频监控、异常预警、进度计划、合同、档案、资金、人房土地调查等模块。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>全面复盘老平台问题，定位权限体系缺失为体验痛点根源，主导重构分级权限管控体系，同步优化信息架构，精简 63% 冗余页面；按单位、部门、角色差异化配置业务模块，显著降低用户学习成本。</li>
+              <li>统筹复用云南省搬迁安置平台成熟流程引擎能力，压缩研发工作量与项目成本，项目提前 45 天上线；覆盖调查、确权、签约、合同等业务流程，业务覆盖率达 92% 以上。</li>
+              <li>沉淀工程移民行业 SaaS 化管理标准化方案，核心产品能力可复用，为后续同类项目快速拓展提供产品底座支撑。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">温州洞头E养食堂</h3>
+            <span class="project-tags">智慧养老 / 视频监控 / 用餐管理</span>
+            <span class="project-time">2020/03 — 2021/04</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>温州市洞头区原有老年食堂依靠线下人工管理，监管数据滞后、数据准确度不足，老年人订餐就餐不便。项目打造数字化方案，兼顾监管效能、适老体验，实现基层减负。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>包含食堂管理、老人档案、订单管理、视频监控、收银结算、人脸识别、数据报表等模块。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>深入一线调研，对接区民政局、街道、食堂运营方多方主体，挖掘基层对数字化落地的顾虑；通过现场 Demo 实操演示，直观展示减负价值，统一各方预期，顺利推进 MVP 落地，保障项目平稳实施。</li>
+              <li>牵头制定适老化 UI 与交互规范，简化操作链路、优化视觉识别；增设亲属代订、现场订餐双模式。组织 20 位老年用户开展无引导可用性测试，订餐、用餐申请等核心操作通过率达 95%。</li>
+              <li>完成辖区 34 家养老食堂全覆盖上线，日均老人就餐 1100 + 人次；对接卫健数据库，识别老人健康信息，针对三高人群自动推荐低盐低脂餐食，老人满意度达 99%。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">陵园祭扫预约系统</h3>
+            <span class="project-tags">票务预约 / 门禁 / IC卡识别</span>
+            <span class="project-time">2020/03 — 2021/04</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>疫情防控阶段，陵园线下祭扫存在人员聚集风险，传统管理方式无法精准限流、防疫核验；清明、重阳祭扫高峰易造成周边交通拥堵，难以兼顾防疫安全与群众祭扫体验，亟需数字化方案实现人流可控、风险可防、服务可及。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>涵盖线上预约、云祭扫、陵园基础管理、预约活动管理、门禁识别、交通引导等模块。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>搭建祭扫预约活动管理体系，制定分时段限流、错峰分流规则，支持陵园自主配置祭扫场次、人流上限；同步规划云祭扫模块，打造线上纪念、远程祭扫场景，分流线下客流，减轻陵园现场接待压力。</li>
+              <li>设计“预约填报 — 入园预检 — 闸机核验”三段式自动核验闭环，明确数据交互、异常预警、门禁联动逻辑，实现入园人员风险全流程管控，从产品机制层面守住入园防疫关口。</li>
+              <li>联动交管、公交运营单位，整合祭扫专线、接驳交通资源，设计公众端交通引导功能，定向推送绿色出行方案，引导群众错峰、公共出行，有效缓解祭扫高峰周边交通拥堵问题。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">1949中央版房</h3>
+            <span class="project-tags">电商ERP / 采购管理 / 发货管理 / 库存管理</span>
+            <span class="project-time">2018/07 — 2020/03</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>O2O 全链路平台（用户端 + 版师端 + ERP管理后台），公司数字化转型项目，目标提升线上订单规模、降低版师工作室/商家的履约阻力。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>解决公司依赖人工线下同步与对账、订单错发、库存超卖、补货滞后等频发问题，提升订单履约效率，降低仓库人力成本。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>牵头工厂版师、仓储、运营、采购、财务等多个部门，梳理业务进行产品规划，诊断当前主要y问题，确定采购、库存、发货、订单四大模块的建设优先级与阶段性目标。</li>
+              <li>搭建库存中心能力，支持实物/可用/锁定库存w多维度管理，结合历史销量、促销节日等多条件动态管理库存，提升订单履约效率。</li>
+              <li>对接6家主流快递服务商，设计批量打单、出库校验、物流异常预警、运费自动核算功能，实现发货全流程线上管控，提升出库时效35%左右，物流异常响应时效从28小时下降至6小时。</li>
+              <li>设计库存安全阈值、出入库双重校验、周期盘点、库存预警等逻辑，实现库存数据及时更新，提升库存准确率12.4%，滞销库存占比下降18%。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <h3 class="project-name">1949版师学院</h3>
+            <span class="project-tags">在线教育 / 课程管理 / 学院运营 / 教学交付 / 数据管理</span>
+            <span class="project-time">2018/07 — 2020/03</span>
+          </div>
+          <div class="project-block">
+            <div class="project-k">项目背景</div>
+            <p>服装制版业务延伸的在线教育项目（学员端 + 版师教学端 + 运营管理后台），公司业务多元化拓展尝试，目标盘活内部资深版师资源，打破线下教学地域限制，开辟职业教育新营收场景。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">核心目标</div>
+            <p>解决线下教学覆盖范围有限、版师产能瓶颈、学员管理零散、教学效果难量化等痛点，打造标准化线上教学产品，提升学员规模与教学交付效率，拓展公司营收增长路径。</p>
+          </div>
+          <div class="project-block">
+            <div class="project-k">主要工作与成果</div>
+            <ol class="project-results">
+              <li>牵头资深版师、教学运营、市场增长、技术研发、财务等多个部门，梳理教学全链路业务进行产品规划，诊断当前线下教学核心问题，确定课程体系、学员管理、教学交付、数据运营四大模块的建设优先级与阶段性目标。</li>
+              <li>搭建分层教学中心能力，支持录播精品课 / 直播实操课 / 1v1 作业辅导多形态教学管理，结合学员基础水平、学习进度、阶段考核结果动态匹配学习路径，提升学员学习效果与课程完课率。</li>
+              <li>打通内部4名资深版师的排课、录课、批改、答疑全流程，设计标准化备课 SOP、课程质检机制、作业批改时效要求、学员学习异常预警功能，实现教学全流程线上化管控，版师单月可服务学员数量提升 40%，学员答疑响应时效从 24 小时下降至 4 小时。</li>
+              <li>设计学习效果评估、学员留存预警、课程转化漏斗、教学质量评分等数据逻辑，实现教学全链路数据实时更新与可追踪，课程完课率提升 18%，学员复购率提升 22%，课程退课率下降 15%。</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>© 2026 HUANG WENTAO</span>
+    <span>PRODUCT MANAGER · HANGZHOU</span>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  const header = document.querySelector('header');
+  const root = document.documentElement;
+  const navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  const brand = document.querySelector('.brand');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let ticking = false, resizeTicking = false, stuck = false, activeEl = null, lockActive = false, unlockTimer = null;
+
+  const targets = navLinks.map(function (link) {
+    const hash = link.getAttribute('href');
+    return { link: link, el: hash && hash.charAt(0) === '#' ? document.querySelector(hash) : null };
+  }).filter(function (t) { return t.el; })
+    // 按 DOM 自上而下排序，高亮判定才与实际页面顺序一致（导航视觉顺序可独立）
+    .sort(function (a, b) {
+      return (a.el.compareDocumentPosition(b.el) & 4) ? -1 : 1;
+    });
+
+  // 吸附态与非吸附态各测一次，取较大值作为锚点补偿基准，避免跳转后标题被遮挡
+  function syncHeaderMetrics() {
+    const wasStuck = header.classList.contains('is-stuck');
+    const prevTransition = header.style.transition;
+    let h = 0;
+    header.style.transition = 'none';
+    [false, true].forEach(function (state) {
+      header.classList.toggle('is-stuck', state);
+      void header.offsetHeight;
+      h = Math.max(h, header.offsetHeight);
+    });
+    header.classList.toggle('is-stuck', wasStuck);
+    header.style.transition = prevTransition;
+    void header.offsetHeight;
+    root.style.setProperty('--sticky-header-h', h + 'px');
+    root.style.setProperty('--anchor-offset', (h + 24) + 'px');
+  }
+
+  function setActive(el) {
+    if (activeEl === el) return;
+    if (activeEl) {
+      activeEl.classList.remove('active');
+      activeEl.removeAttribute('aria-current');
+    }
+    activeEl = el;
+    if (el) {
+      el.classList.add('active');
+      el.setAttribute('aria-current', 'location');
+    }
+  }
+
+  function updateActive(y) {
+    if (!stuck) { setActive(null); return; }
+    const raw = parseFloat(getComputedStyle(root).getPropertyValue('--anchor-offset'));
+    const line = isFinite(raw) ? raw : 80;
+    let current = null;
+    for (let i = 0; i < targets.length; i++) {
+      if (targets[i].el.getBoundingClientRect().top <= line) current = targets[i].link;
+    }
+    setActive(current);
+  }
+
+  function frame() {
+    const y = window.scrollY;
+    if (!stuck && y > 48) { stuck = true; header.classList.add('is-stuck'); }
+    else if (stuck && y < 40) { stuck = false; header.classList.remove('is-stuck'); }
+    if (!lockActive) updateActive(y);
+    ticking = false;
+  }
+
+  function unlock() {
+    lockActive = false;
+    if (unlockTimer) { clearTimeout(unlockTimer); unlockTimer = null; }
+    window.removeEventListener('scrollend', unlock);
+  }
+
+  navLinks.forEach(function (link) {
+    link.addEventListener('click', function () {
+      lockActive = true;
+      setActive(link);
+      window.removeEventListener('scrollend', unlock);
+      window.addEventListener('scrollend', unlock);
+      if (unlockTimer) clearTimeout(unlockTimer);
+      unlockTimer = setTimeout(unlock, reducedMotion.matches ? 0 : 400);
+    });
+  });
+
+  if (brand) {
+    brand.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (reducedMotion.matches || !('scrollBehavior' in root.style)) window.scrollTo(0, 0);
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+  }, { passive: true });
+
+  window.addEventListener('resize', function () {
+    if (resizeTicking) return;
+    resizeTicking = true;
+    requestAnimationFrame(function () {
+      syncHeaderMetrics();
+      resizeTicking = false;
+      frame();
+    });
+  }, { passive: true });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { syncHeaderMetrics(); frame(); });
+  }
+  window.addEventListener('load', function () { syncHeaderMetrics(); frame(); });
+
+  syncHeaderMetrics();
+  frame();
+})();
+</script>
+</body>
+</html>
